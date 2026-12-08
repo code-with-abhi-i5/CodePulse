@@ -1,11 +1,16 @@
-import { BattleRating, NotificationType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Queue } from 'bullmq';
 import { RatingDecayScheduler } from './rating-decay.scheduler';
-import { RatingDecayService } from './rating-decay.service';
+import {
+  type BattleRatingDecayRecord,
+  DecayNotificationType,
+  RatingDecayService,
+} from './rating-decay.service';
 import { decayAmount, decayFloorForElo, dueDecayPeriods } from './rating-decay';
 
-function rating(overrides: Partial<BattleRating> = {}): BattleRating {
+function rating(
+  overrides: Partial<BattleRatingDecayRecord> = {},
+): BattleRatingDecayRecord {
   return {
     userId: 'player-1',
     elo: 2125,
@@ -21,7 +26,7 @@ function rating(overrides: Partial<BattleRating> = {}): BattleRating {
   };
 }
 
-function fixture(players: BattleRating[]) {
+function fixture(players: BattleRatingDecayRecord[]) {
   const tx = {
     battleRating: {
       updateMany: jest.fn((args: unknown) => {
@@ -137,7 +142,7 @@ describe('competitive rating decay', () => {
     });
     expect(tx.notification.create.mock.calls[0][0]).toMatchObject({
       data: {
-        type: NotificationType.SYSTEM,
+        type: DecayNotificationType.SYSTEM,
         metadata: { scheduledFor: '2026-11-16T00:00:00.000Z', deduction: 50 },
       },
     });
@@ -156,7 +161,12 @@ describe('competitive rating decay', () => {
   describe('Anti-Smurf Placement Calibration for Returning Players', () => {
     it('accelerates MMR gains for decayed veteran players to avoid smurfing low tiers', () => {
       const { service } = fixture([]);
-      const calibration = service.calibrateReturningPlayerPlacement('veteran-1', 1550, 2100, 25);
+      const calibration = service.calibrateReturningPlayerPlacement(
+        'veteran-1',
+        1550,
+        2100,
+        25,
+      );
       expect(calibration.antiSmurfAction).toBe('ACCELERATED_RETURN');
       expect(calibration.provisionalMultiplier).toBeGreaterThanOrEqual(2.0);
       expect(calibration.calibratedEloGain).toBeGreaterThan(50);
@@ -165,7 +175,12 @@ describe('competitive rating decay', () => {
 
     it('retains standard gain when player is near their skill bracket', () => {
       const { service } = fixture([]);
-      const calibration = service.calibrateReturningPlayerPlacement('regular-1', 1800, 1900, 25);
+      const calibration = service.calibrateReturningPlayerPlacement(
+        'regular-1',
+        1800,
+        1900,
+        25,
+      );
       expect(calibration.antiSmurfAction).toBe('STANDARD');
       expect(calibration.provisionalMultiplier).toBe(1.0);
       expect(calibration.calibratedEloGain).toBe(25);
