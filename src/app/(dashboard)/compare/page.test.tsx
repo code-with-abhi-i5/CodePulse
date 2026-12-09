@@ -128,4 +128,61 @@ describe("ComparePage hoisted ProfileCard & StatBar", () => {
     // Hoisted ProfileCard preserves the exact DOM element across parent re-renders
     expect(screen.getByText("Alice Smith")).toBe(aliceHeadingBefore);
   });
+
+  it("clamps StatBar percentages and keeps min-w-[4px] neutral 50/50 track when values are 0 or skewed", async () => {
+    global.fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      const body = url.includes("username=bob")
+        ? {
+            ...bobPayload,
+            stats: {
+              ...bobPayload.stats,
+              streak: 0,
+              totalIssues: 0,
+              totalStars: 500000,
+            },
+          }
+        : {
+            ...alicePayload,
+            stats: {
+              ...alicePayload.stats,
+              streak: 0,
+              totalIssues: -10,
+              totalStars: 0,
+            },
+          };
+      return new Response(JSON.stringify(body), { status: 200 });
+    });
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    const { container } = render(
+      <QueryClientProvider client={queryClient}>
+        <ComparePage />
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Current Streak")).toBeInTheDocument();
+    });
+
+    const zeroBar = container.querySelector('[data-stat-bar="Current Streak"]');
+    const zeroSegments = zeroBar?.querySelectorAll("[data-pct]");
+    expect(zeroSegments?.[0]?.getAttribute("data-pct")).toBe("50");
+    expect(zeroSegments?.[1]?.getAttribute("data-pct")).toBe("50");
+    expect(zeroSegments?.[0]?.className).toContain("min-w-[4px]");
+
+    const skewedBar = container.querySelector('[data-stat-bar="Stars"]');
+    const skewedSegments = skewedBar?.querySelectorAll("[data-pct]");
+    expect(skewedSegments?.[0]?.getAttribute("data-pct")).toBe("0");
+    expect(skewedSegments?.[1]?.getAttribute("data-pct")).toBe("100");
+    expect(skewedSegments?.[0]?.className).toContain("min-w-[4px]");
+
+    const negativeBar = container.querySelector('[data-stat-bar="Issues"]');
+    const negativeSegments = negativeBar?.querySelectorAll("[data-pct]");
+    expect(negativeSegments?.[0]?.getAttribute("data-pct")).toBe("50");
+    expect(negativeSegments?.[1]?.getAttribute("data-pct")).toBe("50");
+  });
 });
