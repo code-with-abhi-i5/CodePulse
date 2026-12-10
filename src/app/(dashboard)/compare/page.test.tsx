@@ -10,9 +10,30 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("motion/react", () => ({
   motion: {
-    div: ({ children, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-      <div {...props}>{children}</div>
-    ),
+    div: ({
+      children,
+      animate,
+      ...rest
+    }: React.HTMLAttributes<HTMLDivElement> & {
+      initial?: unknown;
+      animate?: { flexGrow?: number; width?: string };
+      transition?: unknown;
+    }) => {
+      const domProps = { ...rest };
+      delete domProps.initial;
+      delete domProps.transition;
+      return (
+        <div
+          data-animate-flex-grow={
+            typeof animate?.flexGrow === "number" ? String(animate.flexGrow) : undefined
+          }
+          data-animate-width={animate?.width}
+          {...domProps}
+        >
+          {children}
+        </div>
+      );
+    },
   },
 }));
 
@@ -172,17 +193,27 @@ describe("ComparePage hoisted ProfileCard & StatBar", () => {
     const zeroSegments = zeroBar?.querySelectorAll("[data-pct]");
     expect(zeroSegments?.[0]?.getAttribute("data-pct")).toBe("50");
     expect(zeroSegments?.[1]?.getAttribute("data-pct")).toBe("50");
+    expect(zeroSegments?.[0]?.getAttribute("data-animate-flex-grow")).toBe("50");
+    expect(zeroSegments?.[1]?.getAttribute("data-animate-flex-grow")).toBe("50");
+    expect(zeroSegments?.[0]?.getAttribute("data-animate-width")).toBeNull();
+    expect(zeroSegments?.[0]?.getAttribute("style")).toBeNull();
     expect(zeroSegments?.[0]?.className).toContain("min-w-[4px]");
+    expect(zeroSegments?.[0]?.className).toContain("basis-0");
 
     const skewedBar = container.querySelector('[data-stat-bar="Stars"]');
     const skewedSegments = skewedBar?.querySelectorAll("[data-pct]");
     expect(skewedSegments?.[0]?.getAttribute("data-pct")).toBe("0");
     expect(skewedSegments?.[1]?.getAttribute("data-pct")).toBe("100");
+    expect(skewedSegments?.[0]?.getAttribute("data-animate-flex-grow")).toBe("0");
+    expect(skewedSegments?.[1]?.getAttribute("data-animate-flex-grow")).toBe("100");
+    expect(skewedSegments?.[0]?.getAttribute("data-animate-width")).toBeNull();
     expect(skewedSegments?.[0]?.className).toContain("min-w-[4px]");
 
     const negativeBar = container.querySelector('[data-stat-bar="Issues"]');
     const negativeSegments = negativeBar?.querySelectorAll("[data-pct]");
     expect(negativeSegments?.[0]?.getAttribute("data-pct")).toBe("50");
     expect(negativeSegments?.[1]?.getAttribute("data-pct")).toBe("50");
+    expect(negativeSegments?.[0]?.getAttribute("data-animate-flex-grow")).toBe("50");
+    expect(negativeSegments?.[1]?.getAttribute("data-animate-flex-grow")).toBe("50");
   });
 });

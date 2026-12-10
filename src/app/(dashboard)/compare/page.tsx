@@ -123,26 +123,30 @@ function StatBar({ val1, val2, icon: Icon, label }: StatBarProps) {
       >
         <motion.div
           data-pct={pct1}
-          initial={{ width: 0 }}
-          animate={{ width: `${pct1}%` }}
+          initial={{ flexGrow: 0 }}
+          animate={{ flexGrow: pct1 }}
           transition={{ duration: 1, ease: "easeOut" }}
           className={cn(
-            "h-full min-w-[4px] rounded-l-full",
-            w1
-              ? "bg-emerald-500 dark:bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.4)]"
-              : "bg-zinc-400 dark:bg-zinc-600",
+            "h-full basis-0 min-w-[4px] rounded-l-full",
+            isBothZero
+              ? "bg-zinc-300 dark:bg-zinc-700"
+              : w1
+                ? "bg-emerald-500 dark:bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.4)]"
+                : "bg-zinc-400 dark:bg-zinc-600",
           )}
         />
         <motion.div
           data-pct={pct2}
-          initial={{ width: 0 }}
-          animate={{ width: `${pct2}%` }}
+          initial={{ flexGrow: 0 }}
+          animate={{ flexGrow: pct2 }}
           transition={{ duration: 1, ease: "easeOut" }}
           className={cn(
-            "h-full min-w-[4px] rounded-r-full",
-            w2
-              ? "bg-emerald-500 dark:bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.4)]"
-              : "bg-zinc-400 dark:bg-zinc-600",
+            "h-full basis-0 min-w-[4px] rounded-r-full",
+            isBothZero
+              ? "bg-zinc-300 dark:bg-zinc-700"
+              : w2
+                ? "bg-emerald-500 dark:bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.4)]"
+                : "bg-zinc-400 dark:bg-zinc-600",
           )}
         />
       </div>
@@ -866,11 +870,11 @@ function CompareDashboard() {
                   <div className="p-6 rounded-xl bg-white dark:bg-[#0a0a0a] border border-black/10 dark:border-[rgba(255,255,255,0.08)] text-[#A1A1AA] dark:text-white/35">
                     <div className="flex justify-center gap-6 mb-4">
                       <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#8B5CF6' }} />
+                        <div className="w-3 h-3 rounded-full bg-[#8B5CF6]" />
                         <span className="text-xs text-[#A1A1AA] font-medium">@{dev1.username}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#06B6D4' }} />
+                        <div className="w-3 h-3 rounded-full bg-[#06B6D4]" />
                         <span className="text-xs text-[#A1A1AA] font-medium">@{dev2.username}</span>
                       </div>
                     </div>
@@ -921,11 +925,11 @@ function CompareDashboard() {
                         <div className="p-6 rounded-xl bg-white dark:bg-[#0a0a0a] border border-black/10 dark:border-[rgba(255,255,255,0.08)] text-[#A1A1AA] dark:text-white/35">
                           <div className="flex justify-center gap-6 mb-4">
                             <div className="flex items-center gap-2">
-                              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#8B5CF6' }} />
+                              <div className="w-3 h-3 rounded-full bg-[#8B5CF6]" />
                               <span className="text-xs text-[#A1A1AA] font-medium">@{dev1.username}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: '#06B6D4' }} />
+                              <div className="w-3 h-3 rounded-full bg-[#06B6D4]" />
                               <span className="text-xs text-[#A1A1AA] font-medium">@{dev2.username}</span>
                             </div>
                           </div>
