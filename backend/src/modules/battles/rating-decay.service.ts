@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { BattleRating, NotificationType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
   decayAmount,
@@ -6,23 +7,6 @@ import {
   dueDecayPeriods,
   nextDecayRunFromWarning,
 } from './rating-decay';
-
-export const DecayNotificationType = {
-  SYSTEM: 'SYSTEM',
-} as const;
-
-export interface BattleRatingDecayRecord {
-  userId: string;
-  elo: number;
-  placementMatchesRemaining: number;
-  seasonNumber: number;
-  version: number;
-  lastBattleAt: Date | null;
-  decayPeriodsApplied: number;
-  decayFloor: number | null;
-  decayWarnedFor: Date | null;
-  updatedAt: Date;
-}
 
 interface RatingDecayTxAdapter {
   battleRating: {
@@ -49,7 +33,7 @@ interface RatingDecayTxAdapter {
     create(args: {
       data: {
         userId: string;
-        type: (typeof DecayNotificationType)[keyof typeof DecayNotificationType];
+        type: NotificationType;
         title: string;
         message: string;
         metadata: { scheduledFor: string; deduction: number };
@@ -69,7 +53,7 @@ interface RatingDecayPrismaAdapter {
       take: number;
       cursor?: { userId: string };
       skip?: number;
-    }): Promise<BattleRatingDecayRecord[]>;
+    }): Promise<BattleRating[]>;
   };
   $transaction<T>(fn: (tx: RatingDecayTxAdapter) => Promise<T>): Promise<T>;
 }
@@ -97,9 +81,7 @@ export class RatingDecayService {
     return this.prisma as unknown as RatingDecayPrismaAdapter;
   }
 
-  private async *eligibleRatings(
-    cutoff: Date,
-  ): AsyncGenerator<BattleRatingDecayRecord> {
+  private async *eligibleRatings(cutoff: Date): AsyncGenerator<BattleRating> {
     let cursor: string | undefined;
     while (true) {
       const page = await this.db.battleRating.findMany({
@@ -209,7 +191,7 @@ export class RatingDecayService {
           await tx.notification.create({
             data: {
               userId: rating.userId,
-              type: DecayNotificationType.SYSTEM,
+              type: NotificationType.SYSTEM,
               title: 'Competitive rating decay in 48 hours',
               message: `Play a ranked battle before Monday 00:00 UTC to avoid a ${deduction}-point Elo deduction.`,
               metadata: { scheduledFor: nextRun.toISOString(), deduction },

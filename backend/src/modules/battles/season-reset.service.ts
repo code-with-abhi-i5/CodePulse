@@ -1,23 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { Prisma } from '@prisma/client';
+import { BadgeTier, BattleSeason, Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { publicSeasonRating, tierForElo } from './season-rating';
 
 const SEASON_LENGTH_DAYS = 90;
-const SERIALIZABLE_ISOLATION =
-  (
-    Prisma as unknown as {
-      TransactionIsolationLevel?: { Serializable?: unknown };
-    }
-  ).TransactionIsolationLevel?.Serializable ?? 'Serializable';
-
-export interface BattleSeasonRecord {
-  number: number;
-  startedAt: Date;
-  endsAt: Date;
-  closedAt?: Date | null;
-}
 
 export interface SeasonBattleRatingRecord {
   userId: string;
@@ -44,14 +31,14 @@ interface SeasonResetTxAdapter {
   battleSeason: {
     findFirst(args: {
       orderBy: { number: 'desc' };
-    }): Promise<BattleSeasonRecord | null>;
+    }): Promise<BattleSeason | null>;
     create(args: {
       data: { number: number; startedAt: Date; endsAt: Date };
-    }): Promise<BattleSeasonRecord>;
+    }): Promise<BattleSeason>;
     update(args: {
       where: { number: number };
       data: { closedAt: Date };
-    }): Promise<BattleSeasonRecord>;
+    }): Promise<BattleSeason>;
   };
   battleRating: {
     findMany(args: {
@@ -76,7 +63,7 @@ interface SeasonResetTxAdapter {
       data: {
         name: string;
         description: string;
-        tier: string;
+        tier: BadgeTier;
         category: string;
       };
     }): Promise<{ id: string }>;
@@ -107,7 +94,7 @@ interface SeasonResetPrismaAdapter {
   };
   $transaction<T>(
     fn: (tx: SeasonResetTxAdapter) => Promise<T>,
-    options?: { isolationLevel: unknown },
+    options?: { isolationLevel: Prisma.TransactionIsolationLevel },
   ): Promise<T>;
 }
 
@@ -164,7 +151,11 @@ export class SeasonResetService {
                   name: `Season ${season.number} #${index + 1} Trophy`,
                   description: `Finished season ${season.number} in rank ${index + 1}`,
                   tier:
-                    index === 0 ? 'DIAMOND' : index === 1 ? 'GOLD' : 'SILVER',
+                    index === 0
+                      ? BadgeTier.DIAMOND
+                      : index === 1
+                        ? BadgeTier.GOLD
+                        : BadgeTier.SILVER,
                   category: 'seasonal-championship',
                 },
               });
@@ -189,7 +180,7 @@ export class SeasonResetService {
             await tx.$executeRaw`UPDATE "battle_ratings" SET "elo" = ("elo" + 1200) / 2, "placementMatchesRemaining" = 5, "seasonNumber" = ${next.number}, "updatedAt" = ${now}`;
             return next;
           },
-          { isolationLevel: SERIALIZABLE_ISOLATION },
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
         );
       } catch (error) {
         if (

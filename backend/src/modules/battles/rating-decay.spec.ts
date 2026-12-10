@@ -1,16 +1,11 @@
+import { BattleRating, NotificationType } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Queue } from 'bullmq';
 import { RatingDecayScheduler } from './rating-decay.scheduler';
-import {
-  type BattleRatingDecayRecord,
-  DecayNotificationType,
-  RatingDecayService,
-} from './rating-decay.service';
+import { RatingDecayService } from './rating-decay.service';
 import { decayAmount, decayFloorForElo, dueDecayPeriods } from './rating-decay';
 
-function rating(
-  overrides: Partial<BattleRatingDecayRecord> = {},
-): BattleRatingDecayRecord {
+function rating(overrides: Partial<BattleRating> = {}): BattleRating {
   return {
     userId: 'player-1',
     elo: 2125,
@@ -26,7 +21,7 @@ function rating(
   };
 }
 
-function fixture(players: BattleRatingDecayRecord[]) {
+function fixture(players: BattleRating[]) {
   const tx = {
     battleRating: {
       updateMany: jest.fn((args: unknown) => {
@@ -142,7 +137,7 @@ describe('competitive rating decay', () => {
     });
     expect(tx.notification.create.mock.calls[0][0]).toMatchObject({
       data: {
-        type: DecayNotificationType.SYSTEM,
+        type: NotificationType.SYSTEM,
         metadata: { scheduledFor: '2026-11-16T00:00:00.000Z', deduction: 50 },
       },
     });

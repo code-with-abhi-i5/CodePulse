@@ -4,6 +4,7 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
+import { BattleStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ScyllaKeystrokeService } from '../analytics/scylla-keystroke.service';
 
@@ -80,7 +81,7 @@ interface BattleDisputeTxAdapter {
   battle?: {
     update(args: {
       where: { id: string };
-      data: { winnerId: string; status: string };
+      data: { winnerId: string; status: BattleStatus };
     }): Promise<{ id: string }>;
   };
 }
@@ -229,7 +230,10 @@ export class BattleDisputeService {
             if (tx.battle) {
               await tx.battle.update({
                 where: { id: dispute.battleId },
-                data: { winnerId: dispute.filerId, status: 'CANCELLED' },
+                data: {
+                  winnerId: dispute.filerId,
+                  status: BattleStatus.CANCELLED,
+                },
               });
             }
           });
