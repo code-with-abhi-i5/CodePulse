@@ -18,6 +18,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private configService: ConfigService,
     @Optional() private vaultService?: VaultService,
   ) {
+    const configuredSecret = vaultService
+      ? configService.get<string>('JWT_SECRET')
+      : configService.getOrThrow<string>('JWT_SECRET');
+
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
@@ -30,8 +34,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         const validKeys = vaultService
           ? vaultService.getValidJwtVerificationKeys()
           : [
-              configService.get<string>('JWT_SECRET') ||
-                'dev-fallback-secret-codepulse-key-management-32b',
+              configuredSecret ??
+                configService.getOrThrow<string>('JWT_SECRET'),
             ];
 
         // Determine which valid signing key validates the token signature
