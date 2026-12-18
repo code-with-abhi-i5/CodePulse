@@ -74,6 +74,9 @@ import { SystemMetricsService } from './common/services/system-metrics.service';
 import { LoadShedderMiddleware } from './common/middleware/load-shedder.middleware';
 import { CsrfMiddleware } from './common/middleware/csrf.middleware';
 import { CommonModule } from './common/common.module';
+import { RedisStreamsModule } from './common/redis/redis-streams.module';
+import { EventsModule as CommonEventsModule } from './common/events/events.module';
+import { ClocksModule } from './common/clocks/clocks.module';
 import { VaultModule } from './common/vault/vault.module';
 
 @Module({
@@ -159,6 +162,9 @@ import { VaultModule } from './common/vault/vault.module';
     IdentityModule,
     GuardsModule,
     CommonModule,
+    RedisStreamsModule,
+    CommonEventsModule,
+    ClocksModule,
     VaultModule,
     GraphqlGatewayModule,
     McpModule,
