@@ -649,9 +649,14 @@ GitHub API → Raw JSON → Process → Score Calculation → Persona Assignment
 4. Serves with caching headers: `Cache-Control: public, max-age=3600, s-maxage=7200`.
 5. Gracefully handles non-existent or invalid usernames with an elegant fallback SVG badge (status 200, SVG content-type), ensuring GitHub README embeds (`![CodePulse Badge](...)`) always render cleanly through GitHub Camo without broken image icons.
 
-**Embed in GitHub README:**
+**Embed in GitHub README** (live deployment `https://code-pulse-three.vercel.app`, or replace with your `NEXT_PUBLIC_APP_URL` when self-hosting):
 ```markdown
-[![CodePulse Badge](https://codepulse.dev/api/badge/your-username)](https://codepulse.dev)
+[![CodePulse Badge](https://code-pulse-three.vercel.app/api/badge/your-username)](https://code-pulse-three.vercel.app)
+```
+```html
+<a href="https://code-pulse-three.vercel.app">
+  <img src="https://code-pulse-three.vercel.app/api/badge/your-username" alt="CodePulse Developer Badge" />
+</a>
 ```
 
 ---
