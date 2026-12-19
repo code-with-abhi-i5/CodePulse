@@ -132,7 +132,7 @@
 
 # 📖 CodePulse (DevBattle) — Complete Project Architecture Document
 
-> **Version:** 1.0 | **Last Updated:** July 2026  
+> **Version:** 1.1 | **Last Updated:** December 2026  
 > **Author:** code-with-abhi-i5 | **Repository:** [CodePulse on GitHub](https://github.com/code-with-abhi-i5/CodePulse)
 
 ---
@@ -638,9 +638,9 @@ GitHub API → Raw JSON → Process → Score Calculation → Persona Assignment
 
 ### 8.2 Dynamic GitHub Profile SVG Badge Generator
 
-**File:** [`src/app/api/badge/[username]/route.ts`](file:///src/app/api/badge/[username]/route.ts)
+**File:** [`src/app/api/badge/[username]/route.ts`](./src/app/api/badge/[username]/route.ts)
 
-**Endpoint:** `GET /api/badge/:username`
+**Endpoint:** `GET /api/badge/:username` (optional `?theme=dark` query parameter, defaults to `dark`)
 
 **What It Does:**
 1. Fetches developer metrics (Pulse score, global rank, tier/persona, commits, stars, PRs, streak) from the NestJS backend API or GitHub proxy.
@@ -649,9 +649,25 @@ GitHub API → Raw JSON → Process → Score Calculation → Persona Assignment
 4. Serves with caching headers: `Cache-Control: public, max-age=3600, s-maxage=7200`.
 5. Gracefully handles non-existent or invalid usernames with an elegant fallback SVG badge (status 200, SVG content-type), ensuring GitHub README embeds (`![CodePulse Badge](...)`) always render cleanly through GitHub Camo without broken image icons.
 
-**Embed in GitHub README:**
+**Embed in GitHub README** (live deployment `https://code-pulse-three.vercel.app`, or replace with your `NEXT_PUBLIC_APP_URL` when self-hosting):
 ```markdown
-[![CodePulse Badge](https://codepulse.dev/api/badge/your-username)](https://codepulse.dev)
+[![CodePulse Badge](https://code-pulse-three.vercel.app/api/badge/your-username)](https://code-pulse-three.vercel.app)
+```
+```html
+<a href="https://code-pulse-three.vercel.app">
+  <img src="https://code-pulse-three.vercel.app/api/badge/your-username" alt="CodePulse Developer Badge" />
+**Base URL:** Uses the live deployment at `https://code-pulse-three.vercel.app` (replace with your configured `NEXT_PUBLIC_APP_URL` if self-hosting), and replace `your-username` with your GitHub username.
+
+**Embed in GitHub README (Markdown):**
+```markdown
+[![CodePulse Badge](https://code-pulse-three.vercel.app/api/badge/your-username)](https://code-pulse-three.vercel.app)
+```
+
+**Embed in GitHub README (HTML):**
+```html
+<a href="https://code-pulse-three.vercel.app">
+  <img src="https://code-pulse-three.vercel.app/api/badge/your-username" alt="CodePulse Badge" />
+</a>
 ```
 
 ---
@@ -968,99 +984,12 @@ sequenceDiagram
 
 ### 14.2 Backend (`backend/.env`)
 
-| Variable | Example | Purpose |
-|----------|---------|---------|
-| `DATABASE_URL` | `postgresql://user:pass@host:5432/db` | PostgreSQL connection string (Prisma). |
-| `DIRECT_URL` | `postgresql://user:pass@host:5432/db` | Direct DB connection (bypasses connection pooler). |
-| `GITHUB_CLIENT_ID` | `Iv1.xxxxxxxxxx` | GitHub OAuth App Client ID. |
-| `GITHUB_CLIENT_SECRET` | `xxxxxxxxxxxx` | GitHub OAuth App Client Secret. |
-| `GITHUB_CALLBACK_URL` | `http://localhost:3000/auth/callback` | OAuth redirect URI. |
-| `JWT_SECRET` | `your-secret-key` | Secret key for signing JWT tokens. |
-| `PORT` | `3001` | Backend server port. |
-| `APP_URL` | `http://localhost:3000` | Public frontend URL used to construct password-reset links. |
-| `SMTP_HOST`, `SMTP_PORT` | `localhost`, `1025` | SMTP server used for password-reset emails. Defaults to local Mailpit. |
-| `SMTP_USER`, `SMTP_PASSWORD` | optional | SMTP authentication when required by the provider. |
-| `SMTP_SECURE` | `false` | Enables TLS for SMTP when set to `true`. |
-| `MAIL_FROM` | `DevBattle <noreply@example.com>` | Sender address for reset emails. |
+## ?? Documentation & Architecture
 
-Mailpit captures messages locally; it does **not** deliver them to Gmail or Outlook. To deliver real email, replace the local SMTP values in `backend/.env` with a provider account:
-
-**Gmail** (requires 2-Step Verification and a Google App Password; do not use your normal Google password):
-```env
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=your-sending-address@gmail.com
-SMTP_PASSWORD=your-google-app-password
-MAIL_FROM=DevBattle <your-sending-address@gmail.com>
-```
-
-**Outlook.com / Microsoft 365**:
-```env
-SMTP_HOST=smtp-mail.outlook.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=your-sending-address@outlook.com
-SMTP_PASSWORD=your-mailbox-password-or-provider-app-password
-MAIL_FROM=DevBattle <your-sending-address@outlook.com>
-```
-
-After changing `backend/.env`, restart the backend. `APP_URL` must be a URL recipients can open; `http://localhost:3000` only works for your own machine during local testing. For local testing, keep the Mailpit values and read messages at `http://localhost:8025`. Never commit SMTP credentials.
-
----
-
-## 15. Deployment Architecture
-
-### 15.1 Frontend Deployment (Vercel)
-
-| Aspect | Detail |
-|--------|--------|
-| **Platform** | Vercel (automatic from GitHub pushes) |
-| **Build Command** | `next build` |
-| **Framework** | Next.js 16.2.9 (auto-detected by Vercel) |
-| **Edge Runtime** | API routes run on Vercel's serverless functions |
-| **Cache** | Next.js Data Cache persisted across deployments |
-| **CDN** | Vercel's global Edge Network for static assets |
-
-### 15.2 Backend Deployment
-
-| Aspect | Detail |
-|--------|--------|
-| **Framework** | NestJS (Node.js) |
-| **Database** | Supabase PostgreSQL (cloud-hosted) |
-| **ORM** | Prisma (auto-generates migrations) |
-| **Docker** | `docker-compose.yml` available for local PostgreSQL + Redis |
-
-### 15.3 Infrastructure Diagram
-
-```mermaid
-graph TB
-    subgraph "Vercel (Frontend)"
-        A["Next.js App<br/>SSR + API Routes"]
-    end
-
-    subgraph "Cloud (Backend)"
-        B["NestJS API<br/>REST + Swagger"]
-    end
-
-    subgraph "Supabase"
-        C["PostgreSQL<br/>14 Tables"]
-    end
-
-    subgraph "External APIs"
-        D["GitHub API"]
-        E["Contributions API"]
-    end
-
-    Users -->|"HTTPS"| A
-    A -->|"Axios"| B
-    A -->|"Server fetch + Cache"| D
-    A -->|"Streak Data"| E
-    B -->|"Prisma"| C
-    B -->|"Octokit"| D
-```
-
----
+- [Architecture Overview & Tech Stack](docs/architecture/overview-and-stack.md)
+- [Frontend, Backend, Database & Auth](docs/architecture/frontend-backend-auth.md)
+- [Folder Structure, Features, Env & Deployment](docs/architecture/structure-and-deployment.md)
+- [Full Project Architecture](project_architecture.md)
 
 ## 16. Development Setup Guide
 
@@ -1076,7 +1005,7 @@ Requires Docker with Compose v2. From the repository root:
 docker compose -f docker-compose.dev.yml up --build
 # or: sh scripts/dev-setup.sh   (Windows: scripts\dev-setup.bat)
 ```
-This starts PostgreSQL 16, Redis 7, Mailpit, the NestJS API and the Next.js app. The backend waits for a healthy database, then runs `prisma migrate deploy` and `prisma db seed` before starting, so the database is ready with no manual steps. Both are idempotent: restarting or re-running `up` will not duplicate data.
+This starts PostgreSQL 16, Redis 7, Mailpit, the NestJS API and the Next.js app. The backend waits for a healthy database, then runs `prisma generate`, `prisma migrate deploy`, and `prisma db seed` before starting, so the database is ready with no manual steps. Both `migrate deploy` and `prisma db seed` (via upserts) are idempotent: restarting or re-running `up` will not duplicate data.
 
 - Frontend: http://localhost:3000, API: http://localhost:3001/api/v1, Swagger: http://localhost:3001/api/docs, Mailpit: http://localhost:8025
 - Source is bind-mounted, so edits hot-reload. Optional secrets (`GITHUB_TOKEN`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `JWT_SECRET`) are read from a root `.env`.
@@ -1126,12 +1055,17 @@ cd backend
 docker compose up -d
 ```
 
-### Step 6: Apply the Database Schema
+### Step 6: Apply Migrations and Seed the Database
+Run the exact same Prisma sequence used by the Docker dev entrypoint so your local database matches the Docker setup (`migrate deploy` only applies pending SQL migrations, and `prisma db seed` uses `upsert` operations, so both steps are idempotent and safe to re-run without duplicating data):
 ```bash
 cd backend
 npx prisma generate
-npx prisma db push
+npx prisma migrate deploy
+npx prisma db seed       # Idempotent: uses upserts, safe to re-run
 ```
+
+> [!NOTE]
+> Use `npx prisma migrate deploy` rather than `npx prisma db push` during normal setup. `db push` updates the schema directly without reading or tracking SQL files in `backend/prisma/migrations/`, which can leave your database in a different state from Docker/production (for example, missing custom migration SQL and migration history). Reserve `npx prisma db push` strictly for rapid prototyping of schema changes against a disposable scratch database before creating a tracked migration with `npx prisma migrate dev`.
 
 ### Step 7: Start the Backend
 ```bash
