@@ -58,10 +58,15 @@ function subscribeToAuthToken(onChange: () => void) {
 }
 
 function getAuthTokenSnapshot() {
-  return (
-    localStorage.getItem(AUTH_SESSION_FLAG_KEY) === "1" ||
-    Boolean(localStorage.getItem(LEGACY_TOKEN_KEY))
-  );
+  if (typeof window === "undefined") return false;
+  try {
+    return (
+      localStorage.getItem(AUTH_SESSION_FLAG_KEY) === "1" ||
+      Boolean(localStorage.getItem(LEGACY_TOKEN_KEY))
+    );
+  } catch {
+    return false;
+  }
 }
 
 function getServerAuthTokenSnapshot() {
