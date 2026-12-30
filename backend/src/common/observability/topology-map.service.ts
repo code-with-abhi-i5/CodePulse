@@ -32,6 +32,8 @@ export class TopologyMapService {
       if (oldestKey !== undefined) {
         this.spans.delete(oldestKey);
       }
+      const oldest = this.spans.keys().next().value;
+      if (oldest !== undefined) this.spans.delete(oldest);
     }
     this.spans.set(span.spanId, span);
   }
