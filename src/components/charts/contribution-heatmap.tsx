@@ -114,6 +114,7 @@ function logHeatmapWarning(context: string, err: unknown) {
 }
 
 function getStoredPalette(): string | null {
+  if (typeof window === "undefined") return null;
   try {
     return window.localStorage.getItem(PALETTE_STORAGE_KEY);
   } catch (err: unknown) {
