@@ -233,6 +233,7 @@ export function updateCustomChallengeProgress(
  * Subscribes to custom challenges changes across storage events and local dispatch.
  */
 export function subscribeToCustomChallenges(onChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
   window.addEventListener("storage", onChange);
   window.addEventListener(CUSTOM_CHALLENGES_CHANGE_EVENT, onChange);
   return () => {
