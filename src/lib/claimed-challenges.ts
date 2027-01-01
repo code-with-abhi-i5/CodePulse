@@ -39,6 +39,8 @@ export function markChallengeClaimed(challengeId: string): void {
 
 /** For `useSyncExternalStore`: calls `onChange` when a claim is saved here or in another tab. */
 export function subscribeToClaimedChallenges(onChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+
   window.addEventListener("storage", onChange);
   window.addEventListener(CHANGE_EVENT, onChange);
   return () => {
