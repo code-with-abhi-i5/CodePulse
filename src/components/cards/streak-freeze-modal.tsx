@@ -52,12 +52,12 @@ export function StreakFreezeModal({ isOpen, onClose, streakCount }: StreakFreeze
         <div className="py-6 flex flex-col items-center justify-center space-y-4">
           <div className="flex items-center gap-2">
             {[...Array(freezeCount)].map((_, i) => (
-              <div key={i} className="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+              <div key={`active-freeze-${i}`} className="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
                 <Snowflake className="w-8 h-8" />
               </div>
             ))}
             {[...Array(Math.max(0, 3 - freezeCount))].map((_, i) => (
-              <div key={i} className="p-3 rounded-2xl bg-white/5 border border-white/10 text-slate-600">
+              <div key={`empty-freeze-${i}`} className="p-3 rounded-2xl bg-white/5 border border-white/10 text-slate-600">
                 <Snowflake className="w-8 h-8" />
               </div>
             ))}
